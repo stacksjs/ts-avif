@@ -1,3 +1,5 @@
+import type { PreDecodeScanner } from './inspect'
+
 /**
  * AVIF image data
  */
@@ -56,6 +58,16 @@ export interface AvifDecodeOptions {
   format?: 'rgba' | 'rgb'
   /** Ignore alpha channel */
   ignoreAlpha?: boolean
+  /**
+   * When true, refuse inputs with trailing data after the last box or hidden
+   * data interleaved between boxes. Default: false.
+   */
+  strict?: boolean
+  /**
+   * Optional pre-decode scan hook (matching ts-images P8.19) invoked before
+   * decoding untrusted bytes.
+   */
+  scan?: PreDecodeScanner
 }
 
 /**

@@ -9,6 +9,7 @@ import {
   validateFtyp,
 } from './container/heif'
 import { getAvifTrack } from './container/sequence'
+import { inspectAvif, runPreDecodeScan } from './inspect'
 
 
 /**
@@ -34,13 +35,27 @@ export function decode(
 ): AvifImageData {
   const data = buffer instanceof ArrayBuffer ? new Uint8Array(buffer) : buffer
 
+  const inspection = inspectAvif(data)
+  if (options.scan)
+    runPreDecodeScan(data, inspection, options.scan)
+  if (!inspection.validStructure)
+    throw new Error(`Invalid AVIF structure: ${inspection.structureErrors.join('; ')}`)
+  if (options.strict && (inspection.hasTrailingData || inspection.interleavedLength > 0)) {
+    const embedded = inspection.embeddedTypes.length > 0
+      ? ` (embedded: ${inspection.embeddedTypes.join(', ')})`
+      : ''
+    throw new Error(
+      `Refusing AVIF with ${inspection.trailingLength} trailing and ${inspection.interleavedLength} interleaved bytes${embedded}`,
+    )
+  }
+
   // Validate file type
   if (!validateFtyp(data)) {
     throw new Error('Invalid AVIF file: not a valid AVIF or HEIF file')
   }
 
   // Parse ISOBMFF boxes
-  const boxes = parseISOBMFF(data)
+  const boxes = parseISOBMFF(inspection.logicalEnd ? data.subarray(0, inspection.logicalEnd) : data)
 
   // Find the primary item
   const primaryItemId = getPrimaryItemId(boxes)
@@ -85,8 +100,21 @@ export function decodeSequence(
   options: AvifDecodeOptions = {},
 ): AvifAnimation {
   const data = buffer instanceof ArrayBuffer ? new Uint8Array(buffer) : buffer
+  const inspection = inspectAvif(data)
+  if (options.scan)
+    runPreDecodeScan(data, inspection, options.scan)
+  if (!inspection.validStructure)
+    throw new Error(`Invalid AVIF structure: ${inspection.structureErrors.join('; ')}`)
+  if (options.strict && (inspection.hasTrailingData || inspection.interleavedLength > 0)) {
+    const embedded = inspection.embeddedTypes.length > 0
+      ? ` (embedded: ${inspection.embeddedTypes.join(', ')})`
+      : ''
+    throw new Error(
+      `Refusing AVIF with ${inspection.trailingLength} trailing and ${inspection.interleavedLength} interleaved bytes${embedded}`,
+    )
+  }
   if (!validateFtyp(data)) throw new Error('Invalid AVIF file: not a valid AVIF or HEIF file')
-  const boxes = parseISOBMFF(data)
+  const boxes = parseISOBMFF(inspection.logicalEnd ? data.subarray(0, inspection.logicalEnd) : data)
   const track = getAvifTrack(data, boxes)
   const decoded = decodeAV1Sequence(track.samples.map(sample => sample.data))
   let timestamp = 0

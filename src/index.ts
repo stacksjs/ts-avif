@@ -1,4 +1,12 @@
 export { decode, decodeSequence, getAvifMetadata } from './decoder'
+export { createZavScanner, detectEmbeddedPayloads, inspect, inspectAvif, runPreDecodeScan } from './inspect'
+export type {
+  EmbeddedPayloadType,
+  ImageInspection,
+  PreDecodeScanner,
+  PreDecodeScanVerdict,
+  ZavEngineLike,
+} from './inspect'
 export type { AvifGridInfo, AvifItemInfo } from './container/avif'
 export { getAvifItemInfo, getItemPayload, parseGridBody, parseIpma, parseIref, parsePitm } from './container/avif'
 export { getAvifTrack } from './container/sequence'
