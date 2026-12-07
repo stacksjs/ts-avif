@@ -1,5 +1,23 @@
 # Changelog
 
+[Compare changes](https://github.com/stacksjs/ts-avif/compare/v0.1.6...v0.1.7)
+
+## 🚀 Features
+
+- **decoder**: add ISOBMFF validation, polyglot check, and scan hook ([5396a26](https://github.com/stacksjs/ts-avif/commit/5396a26)) _(by Chris <chrisbreuer93@gmail.com>)_
+
+## 🤖 Continuous Integration
+
+- name the Pantry publish token PANTRY_TOKEN ([69ee8b3](https://github.com/stacksjs/ts-avif/commit/69ee8b3)) _(by Chris <chrisbreuer93@gmail.com>)_
+
+## 🧹 Chores
+
+- release v0.1.7 ([0b28953](https://github.com/stacksjs/ts-avif/commit/0b28953)) _(by Chris <chrisbreuer93@gmail.com>)_
+
+## Contributors
+
+- _Chris <chrisbreuer93@gmail.com>_
+
 [Compare changes](https://github.com/stacksjs/ts-avif/compare/v0.1.4...v0.1.5)
 
 ## 🚀 Features
